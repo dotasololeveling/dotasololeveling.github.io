@@ -1,0 +1,43 @@
+name: Publish Wiki
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Assemble and verify public files
+        run: |
+          set -euo pipefail
+          mkdir site
+          cp .nojekyll *.html wiki.css wiki.js assets--*.webp assets--*.svg site/
+          for pack in icons-*.zip; do
+            unzip -q -n "$pack" 'assets--icons--*.webp' -d site
+          done
+          cd site
+          sha256sum --quiet --strict -c ../release.sha256
+          test "$(find . -type f | wc -l)" -eq "$(wc -l < ../release.sha256)"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
