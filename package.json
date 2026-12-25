@@ -1,0 +1,10 @@
+{
+ "name": "dsl-wiki-translator",
+ "version": "1.0.0",
+ "private": true,
+ "dependencies": {
+   "@node-llama-cpp/linux-x64": "3.22.5",
+   "node-llama-cpp": "3.22.5",
+   "opencc-js": "1.0.5"
+ }
+}
