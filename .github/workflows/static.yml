@@ -2,19 +2,102 @@ name: Publish Wiki
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '17,47 * * * *'
   workflow_dispatch:
+    inputs:
+      sample:
+        description: Test Chinese translation without Discord
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
+  collect:
+    if: github.ref == 'refs/heads/main' && github.repository == 'dotasololeveling/dotasololeveling.github.io'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /discord-sync.mjs
+            /news.json
+            /package*.json
+            /.github/workflows/static.yml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Select translation test
+        id: test
+        run: |
+          if [[ "${{ inputs.sample }}" == true ]] || { [[ "$GITHUB_EVENT_NAME" == push ]] && ! git diff --quiet HEAD^ HEAD -- .github/workflows/static.yml discord-sync.mjs package-lock.json; }; then
+            echo "sample=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Read announcement channels
+        id: discord
+        if: github.event_name != 'push' && steps.test.outputs.sample != 'yes'
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+        run: node discord-sync.mjs pull
+      - name: Translate on CPU
+        if: steps.discord.outputs.translate == 'yes' || steps.test.outputs.sample == 'yes'
+        continue-on-error: ${{ steps.test.outputs.sample != 'yes' }}
+        timeout-minutes: 22
+        run: |
+          set -euo pipefail
+          npm ci --omit=optional --ignore-scripts --no-audit --no-fund
+          curl -fsSL --retry 3 --max-time 300 -o translator.gguf https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/a06e946bb6b655725eafa393f4a9745d460374c9/Qwen3-4B-Instruct-2507-Q4_K_M.gguf
+          echo '3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597  translator.gguf' | sha256sum --check
+          node discord-sync.mjs ${{ steps.test.outputs.sample == 'yes' && 'sample' || 'translate' }}
+      - id: diff
+        if: steps.discord.outputs.ready == 'yes'
+        run: |
+          node discord-sync.mjs verify
+          if [[ -n "$(git status --porcelain -- news.json)" ]]; then echo "changed=yes" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/upload-artifact@v4
+        if: steps.diff.outputs.changed == 'yes'
+        with:
+          name: feed
+          path: news.json
+          retention-days: 1
+  save:
+    needs: collect
+    if: needs.collect.outputs.changed == 'yes'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          name: feed
+          path: incoming
+      - name: Save only the validated public feed
+        run: |
+          set -euo pipefail
+          cp incoming/news.json news.json
+          node discord-sync.mjs verify
+          git add -- news.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update public patch notes and promo codes' -- news.json
+          git push origin HEAD:main
   build:
+    needs: save
+    if: always() && !cancelled() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || needs.save.result == 'success' || (github.event_name == 'workflow_dispatch' && !inputs.sample))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          ref: main
       - name: Assemble and verify public files
         run: |
           set -euo pipefail
@@ -26,11 +109,14 @@ jobs:
           cd site
           sha256sum --quiet --strict -c ../release.sha256
           test "$(find . -type f | wc -l)" -eq "$(wc -l < ../release.sha256)"
+      - name: Add public news to the verified site
+        run: node discord-sync.mjs publish
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
   deploy:
     needs: build
+    if: always() && !cancelled() && needs.build.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       pages: write
