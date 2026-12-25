@@ -297,9 +297,6 @@ code{font:13px Consolas,monospace;overflow-wrap:anywhere}
 .sectionBanner.hunter{background:#0d1b32;border-color:#334d76}
 .sectionBanner b{font-size:18px}
 .sectionBanner p,.mineInfo p{font-size:14px;color:#c0c6db;line-height:1.5;margin:5px 0 0}
-.refLink,.dated{font-size:12px;line-height:1.5;color:#959fbc}
-.refLink{margin-top:24px}
-.sourceLink{color:#bda4ff;text-decoration:underline;text-underline-offset:2px}
 .facts{margin:0 0 17px;color:#b1bad3;font-size:14px}
 .facts div{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #292d46;padding:7px 0}
 .facts dd{margin:0;text-align:right;font-weight:500;color:#e6e9ff;max-width:65%}
@@ -366,7 +363,6 @@ code{font:13px Consolas,monospace;overflow-wrap:anywhere}
 .rankBar button{padding:4px}
 .rankBar button img{max-height:53px}
 .detailHero:has(+.detailBody .rankBar) img{height:104px}
-.detailBody .dated{font-size:12px}
 @media(max-width:1250px){.catalogColumns{grid-template-columns:222px minmax(0,1fr);gap:18px}.shelf .cards:not(.list){grid-template-columns:repeat(4,minmax(0,1fr))}.categories{padding:8px}.categories button{font-size:13px;gap:7px}.categories button.child{padding-left:19px}}
 @media(max-width:1020px){.shelf .cards:not(.list){grid-template-columns:repeat(3,minmax(0,1fr))}.shelf .cards.list{grid-template-columns:1fr}.catalogHead .localSearch{flex-basis:340px}.shelf .meta{gap:10px}.shelf .select select{font-size:13px}}
 @media(max-width:850px){
@@ -452,7 +448,6 @@ code{font:13px Consolas,monospace;overflow-wrap:anywhere}
 .detailHero img{height:105px;width:126px}
 .detailHero img[src*="--match--"]{height:82px}
 .detailHero h2{margin-bottom:2px}
-.detailBody .dated{font-size:12px}
 .manaPage{display:grid;grid-template-columns:minmax(250px,360px) minmax(0,1fr);align-items:center;gap:54px;margin:18px 0}
 .manaBody{position:relative;background:radial-gradient(ellipse,#242856,transparent 71%)}
 .manaBody img{display:block;width:100%}
@@ -463,7 +458,6 @@ code{font:13px Consolas,monospace;overflow-wrap:anywhere}
 .manaLinks b{flex:1;font-size:15px}
 .manaLinks span{color:var(--ch);font-size:14px}
 .manaPage h2{font-size:19px}
-.manaPage .dated{color:var(--dim);font-size:13px}
 @media(max-width:1110px){
  .topTabs button{padding:6px;font-size:14px;gap:6px}
  .topTabs img{width:29px;height:29px}
