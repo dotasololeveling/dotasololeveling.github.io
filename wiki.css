@@ -395,7 +395,7 @@ code{font:13px Consolas,monospace;overflow-wrap:anywhere}
 
 .inventory{padding-top:2px}
 .topTabs,.localTabs,.starStrip{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.topTabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.topTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:16px}
 .topTabs button,.localTabs button,.starStrip button{min-width:0;color:#c3cae2;font-weight:500;gap:7px;line-height:1.25;border:1px solid transparent;border-radius:9px;min-height:36px;padding:8px 13px;font-size:14px}
 .topTabs button{background:#121528;border-color:#292c43;min-height:59px;gap:10px;font-size:15px;font-weight:600;height:100%}
 .topTabs img{width:37px;height:34px;object-fit:contain;filter:drop-shadow(0 3px 4px #04061780)}
@@ -465,8 +465,9 @@ code{font:13px Consolas,monospace;overflow-wrap:anywhere}
  .inventory .cards:not(.list) .art{height:100px}
 }
 @media(max-width:890px){
- .topTabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
- .topTabs button{min-height:46px}
+ .topTabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+ .topTabs button{grid-column:span 2;min-height:46px}
+ .topTabs button:nth-last-child(-n+2){grid-column:span 3}
  .manaPage{gap:20px;grid-template-columns:1fr 1.8fr}
  .manaLinks a{padding:10px}
  .starStrip button:first-child{flex:2}
@@ -502,7 +503,7 @@ code{font:13px Consolas,monospace;overflow-wrap:anywhere}
 .masteryCards .entry b{font-size:18px}
 .masteryCards .entry small{color:#baa5ff;font-size:14px}
 .masteryCards .teaser{display:block;font-size:14px}
-.stoneCards .entry small,.plateCards .entry small{display:none}
+.stoneCards .entry small{display:none}
 .stoneCards .art{height:104px}
 .runeJump{margin:12px 0;background:#6c4ac9;color:#fff;padding:11px 15px;font-size:14px;display:inline-flex}
 .effectGuide,.manualWord,.wordTile{padding:18px 22px;background:#13172a;border:1px solid #30364e;border-radius:12px;margin:16px 0;line-height:1.55}

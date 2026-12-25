@@ -30,7 +30,7 @@ window.UI = {
   runeCount: ['рун','runes','种符文'],
   talentCount: ['каналов','channels','条通道'],
   treeCount: ['деревьев','trees','棵天赋树'],
-  hub: ['Предметы хаба','Hub items','大厅物品'],
+  hub: ['Экипировка и припасы','Equipment & supplies','装备和补给'],
   match: ['Предметы матча','Match items','对局物品'],
   exclusive: ['Эксклюзивы','Exclusives','专属物品'],
   artifact: ['Артефакты','Artifacts','神器'],
@@ -88,7 +88,7 @@ window.UI = {
 ;
 'use strict';
 Object.assign(window.UI,{
-  equip:['Снаряжение хаба','Hub gear','大厅装备'],
+  equip:['Экипировка','Equipment','装备'],
   supplies:['Материалы и припасы','Materials & supplies','材料和补给'],
   collections:['Реликвии','Relics','遗物'],
   red:['Красные врата','Red Gate','红色传送门'],
@@ -270,17 +270,16 @@ function sourceDetails(r){
 const shelves=[
  ['match','match','match/7008',['match','craft','ordinary']],
  ['collections','collections','artifact/art_orb_avarice',['collections','hunter','red','purchase','unique']],
- ['equip','gearHub','hub/helmet_monarch',['equip','exclusive','supplies']],
  ['rift','shortRift','hub/weapon_kamish_wrath',[]],
  ['mine','shortMine','hub/mat_star_iron',[]],
- ['all','allItems','hub/weapon_voidreaver',[]]
+ ['all','allItems','hub/weapon_voidreaver',['equip','exclusive','supplies']]
 ];
 function sideNav(){
  const s=currentSection();
  const active=shelves.find(([id,,,ids])=>s===id||ids.includes(s));
  const tabs=shelves.map(row=>`<button data-group-filter="${row[0]}" aria-pressed="${active===row}">${imageFor(byKey.get(row[2]))}<span>${t(row[1])}</span></button>`).join('');
  const local=active[3].map(id=>{
-  const label=id==='collections'?t('collections'):id==='match'?t('allGroup'):id==='equip'?t('equipmentTab'):sectionLabel(id);
+  const label=id==='match'?t('allGroup'):sectionLabel(id);
   return `<button data-group-filter="${id}" aria-pressed="${s===id}">${label}<span>${items.filter(r=>inSection(r,id)).length}</span></button>`
  }).join('');
  return `<div class="topTabs" role="group" aria-label="${t('library')}">${tabs}</div>${local?'<div class="localTabs">'+local+'</div>':''}`;
@@ -515,7 +514,7 @@ Object.assign(window.UI,{
  masteryIntro:['Осколки из Красных врат открывают руны мастерства. У каждой своё заклинание. Соберите комплект, чтобы получить дополнительный бонус.','Red Gate shards unlock mastery runes. Each has a spell. Complete a set for an additional bonus.','红门碎片可解锁精通符文，每种都附带法术，集齐套装可获得额外加成。'],
  wordMiss:['Такой последовательности пока нет в книге.','This sequence is not in the book yet.','秘语册尚未收录该组合。']
 });
-const runeSections=['mastery','rune','plate','words','combo'];
+const runeSections=['mastery','rune','words','combo'];
 const rankLetters=['F','E','D','C','B','A','S','SS','SSS'];
 const sequenceOf=x=>Array.isArray(x)?x:Object.keys(x||{}).filter(k=>/^\d+$/.test(k)).sort((a,b)=>a-b).map(k=>x[k]);
 const runeDef=r=>data.mazePublic.sigils.find(x=>x.id===r.id);
@@ -597,7 +596,6 @@ function runeResults(q,set='',grade=''){
  };
  let html='';
  if(tab==='rune')html=group(t('rune'),stoneList().filter(r=>!grade||runeRank(r)===grade),'stoneCards');
- else if(tab==='plate')html=group(t('plate'),plateList(),'plateCards');
  else for(const id of ['endurance','assassin','monarch']){
    if(set&&id!==set)continue;
    html+=group(t(id),rows.filter(r=>r.group==='mastery'&&r.kind===id&&(!grade||r.rarityKey===grade)),'masteryCards');
@@ -805,7 +803,7 @@ function runeEvents(){
 Object.assign(window.UI,{
  talents:WIKI_DATA.extra.slh_talent_title,
  byStar:['По звёздам','By stars','按星级'],anyStar:['Все звёзды','All stars','全部星级'],allGroup:['Все','All','全部'],
- gearHub:['Хаб','Hub','大厅'],equipmentTab:['Экипировка','Equipment','装备'],shortRift:['Разлом','Rift','裂隙'],shortMine:['Шахта','Mines','矿井'],
+ shortRift:['Разлом','Rift','裂隙'],shortMine:['Шахта','Mines','矿井'],
  baseValues:['Характеристики','Stats','属性'],perUp:['За улучшение','Per upgrade','每次强化'],baseVal:['База','Base','基础'],
  manualItem:['Из игрового справочника','From the game guide','游戏指南'],
  itemLv:['Уровень предмета','Item level','物品等级'],sockets:['Гнёзда','Sockets','插槽'],
@@ -1636,6 +1634,10 @@ function locate() {
   const [pg,query]=location.hash.slice(1).split('?');
   page=[...sections,'legacy','saved','search'].includes(pg)?pg:'home';
   params=new URLSearchParams(query);
+  if(page==='runes'&&params.get('tab')==='plate'){
+    params.set('tab','words');
+    history.replaceState(history.state,'','#runes?'+params);
+  }
 }
 function toggleMark(r) {
   if(saved.has(r.key))saved.delete(r.key);else saved.add(r.key);
@@ -1733,7 +1735,7 @@ function hideSuggestions(){
   if(!$('#suggest'))return;
   $('#suggest').hidden=true;$('#find').setAttribute('aria-expanded','false');$('#find').removeAttribute('aria-activedescendant');selected=-1;
 }
-const library={runes:['rune','plate'],talents:['channel'],legacy:['tree','perk']};
+const library={runes:['rune'],talents:['channel'],legacy:['tree','perk']};
 const titlePage=()=>t(page==='items'?'catalog':page);
 function pageTop() {
   return `<div class="crumb"><a href="#home">${t('home')}</a>${svg('forward')}<span>${titlePage()}</span></div><h1>${titlePage()}</h1>`;
@@ -1831,7 +1833,7 @@ function detail(r) {
   };
   dialog.innerHTML=`<div class="detailHero"><button class="close" title="${t('close')}" aria-label="${t('close')}">${svg('close')}</button>
     ${imageFor(r)}${!r.icon&&types.includes(r.group)?'<small>'+t('noIcon')+'</small>':''}
-    <div class="kicker">${esc(groupTitle(r))}${r.slot?' · '+t('hub'):''}</div>
+    <div class="kicker">${esc(groupTitle(r))}</div>
     <h2 id="detailTitle">${esc(title(r))}</h2><code>${esc(r.id)}</code>
   </div>
   <div class="detailBody">
