@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 145">
+<defs>
+ <linearGradient id="metal" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="white"/><stop offset=".44" stop-color="#fcfcff"/><stop offset=".67" stop-color="#dfdeff"/><stop offset="1" stop-color="#9681ee"/></linearGradient>
+ <linearGradient id="streak"><stop stop-color="#7b52ff" stop-opacity="0"/><stop offset=".95" stop-color="#ad8bff"/></linearGradient>
+ <path id="o" fill-rule="evenodd" d="M14 0H55L65 11V77L52 90H9L0 80V14ZM20 16V74H40L45 69V16Z"/>
+ <path id="l" d="M0 0H21V73H56L47 90H0Z"/>
+ <path id="e" d="M0 0H58L52 16H20V36H49L43 52H20V74H56L49 90H0Z"/>
+ <g id="line"><path fill="url(#streak)" d="M0 14 225 13 238 14 225 15Z"/><path fill="#b9a1ff" d="m248 9 5 5-5 5-5-5zm-14 3 2 2-2 2-2-2z"/></g>
+</defs>
+<use href="#line" x="48"/><use href="#line" transform="translate(712 0) scale(-1 1)"/>
+<g fill="#e1dcff" fill-rule="evenodd" transform="translate(320 2) skewX(-8)">
+ <path d="M0 0H17L22 5V18L17 23H0ZM6 5V18H14L16 16V7L14 5Z M39 0H53L57 4V19L53 23H39L35 19V4ZM41 5V18H51V5Z M69 0H92V5H84V23H77V5H69Z M98 23L108 0H116L126 23H119L117 18H107L105 23ZM109 13H115L112 5Z"/>
+</g>
+<g fill="url(#metal)" transform="translate(28 43) skewX(-11) scale(.972 1)">
+ <path d="M-19-7 11 0H66L56 16H20V33L61 45V78L48 90H-2L7 73H41V57L0 46V7Z"/>
+ <use href="#o" x="69"/><use href="#l" x="143"/><use href="#o" x="201"/>
+ <use href="#l" x="301"/><use href="#e" x="361"/>
+ <path transform="translate(422)" d="M0 0H21L32 62 47 0H68L41 90H18Z"/>
+ <use href="#e" x="494"/><use href="#l" x="558"/><path d="M619 0H640V90H619Z"/>
+ <path transform="translate(649)" d="M14 0H67L96-7 60 17H25L20 22V73H45V54H32L38 38H65V92L45 84 39 90H9L0 80V14Z"/>
+</g></svg>
