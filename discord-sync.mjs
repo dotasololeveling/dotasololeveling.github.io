@@ -8,12 +8,27 @@ const dateOf = ms => new Date(ms + 3*3600000).toISOString().slice(0,10);
 const stamp = id => Number(BigInt(id) >> 22n) + 1420070400000;
 const descending = (a,b) => a.id===b.id ? 0 : BigInt(a.id)>BigInt(b.id) ? -1 : 1;
 
-async function discord(env,channel,path,request) {
- const response = await request('https://discord.com/api/v10/channels/'+channel+'/messages'+path,{
+const guild='1575172952805216428', app='1585882070431961150';
+async function discordGet(env,path,request) {
+ const response = await request('https://discord.com/api/v10/'+path,{
    headers:{Authorization:'Bot '+env.DISCORD_BOT_TOKEN,'User-Agent':'DiscordBot (https://dotasololeveling.github.io/, 1.0)'},signal:AbortSignal.timeout(12000),redirect:'error'
  });
- if(!response.ok) throw Error('Discord '+response.status+' for '+channel);
+ if(!response.ok){
+   const code=(await response.json().catch(()=>null))?.code;
+   const error=Error('Discord '+response.status+(Number.isInteger(code)?' ('+code+')':''));
+   error.status=response.status;
+   throw error;
+ }
  return response.json();
+}
+
+async function checkInstallation(env,request){
+ try{
+   const identity=await discordGet(env,'users/@me',request);
+   if(identity.id!==app||!identity.bot)return 'bot identity mismatch';
+   const server=await discordGet(env,'guilds/'+guild,request);
+   return server.id===guild?'bot and guild verified':'unexpected guild';
+ }catch(e){return 'installation check: '+(e.status?e.message:'unavailable')}
 }
 
 function clean(s){
@@ -27,7 +42,7 @@ async function readChannel(env,name,request){
  const channel=channels[name], found=[];
  let before='';
  for(let page=0;page<50;page++){
-   const rows=await discord(env,channel,'?limit=100'+(before?'&before='+before:''),request);
+   const rows=await discordGet(env,'channels/'+channel+'/messages?limit=100'+(before?'&before='+before:''),request);
    if(!Array.isArray(rows)||!rows.length||rows.some(m=>m.channel_id!==channel||!idPattern.test(m.id)))throw Error('Check channel access: '+name);
    rows.sort(descending);
    if(rows.every(m=>!m.content&&!m.embeds?.length&&!m.attachments?.length))throw Error('Check Message Content Intent');
@@ -80,9 +95,21 @@ const source=p=>p.en||p.ru;
 const figures=s=>(s.match(/[+\-−]?\d+(?:[.,]\d+)?%?/g)||[]).map(x=>x.replace(',','.')).join('|');
 export const validZh=(s,t)=>typeof t==='string' && /\p{Script=Han}/u.test(t)&&figures(t)===figures(s)&&t.length<=s.length*3+100&&!/(?:https?:|@everyone|<script)/i.test(t);
 export async function pull(env,previous,request=fetch){
- const en=entries(await readChannel(env,'en',request));
- const ru=entries(await readChannel(env,'ru',request));
- const rows=await readChannel(env,'codes',request);
+ const result={},diagnostics=[];
+ for(const name of Object.keys(channels)){
+   try{
+     result[name]=await readChannel(env,name,request);
+     diagnostics.push(name+' OK');
+   }catch(e){
+     if(![403,404].includes(e.status)&&!/^Check (channel access|Message Content Intent)/.test(e.message))throw e;
+     diagnostics.push(name+' '+e.message);
+   }
+ }
+ if(Object.keys(result).length!==3){
+   const status=await checkInstallation(env,request);
+   throw Error('Channel access: '+diagnostics.join(', ')+'; '+status);
+ }
+ const en=entries(result.en),ru=entries(result.ru),rows=result.codes;
  const patches=[...new Set([...en.keys(),...ru.keys()])].sort().reverse().map(date=>{
    const p={date,ru:ru.get(date)||null,en:en.get(date)||null,zh:null};
    const existing=previous.patches.find(x=>x.date===date);
