@@ -918,7 +918,9 @@ nav .discordLink{height:36px;padding:0 12px;flex-shrink:0;align-self:center}
 }
 
 @media(min-width:821px){
- .portals{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.16fr);gap:12px}
+ .portals{grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
+ .portals .portal{grid-column:span 3;min-height:clamp(122px,9vw,146px)}
+ .portals .portal:is(.systems,.skills,.discord){grid-column:span 4}
  .head{gap:clamp(16px,2.1vw,36px)}.head nav{gap:clamp(11px,1.65vw,27px)}
  .portals .portal:not(.discord){padding:clamp(12px,1.2vw,20px)}
  .portals .portal:not(.discord) b{font-size:clamp(16px,1.4vw,23px)}
@@ -1181,4 +1183,37 @@ html[lang=zh-Hans] .guide :is(h1,h2,.g-top strong){letter-spacing:normal}
 body:has(.guide) #footer .wrap span+span{display:none}
 .guide .g-sect h3{margin:0}
 .guide .g-sect{gap:8px;flex-wrap:wrap}
+/* Home shortcuts share the two illustrations used by the guides. */
+.portals .portal.systems{--h:265}
+.portals .portal.skills{--h:349}
+.portals .portal:is(.systems,.skills) .visual{
+ inset:0;transform:none;width:100%;height:100%;max-width:none;filter:none;
+ mask-image:linear-gradient(90deg,transparent 1%,#0002 24%,#000c 64%,#000b);
+}
+.portals .portal:is(.systems,.skills) img{object-fit:cover;object-position:70% 50%}
+.portals .portal:is(.systems,.skills) b{text-shadow:0 2px 6px #060616}
+.portals .portal:is(.systems,.skills) span{color:#e1e3fa}
+@media(min-width:821px){
+ .portals .portal.discord{gap:9px;padding:13px 16px}
+ .portal.discord .serverArt{width:46px;height:46px}
+ .portals .portal.heroes .visual{width:69%;right:-10%}
+ .portals .portal.talents .visual{width:36%}
+ .portals .portal.runes .visual{width:41%}
+ .portals .portal.items .visual{width:41%}
+}
+@media(max-width:620px){
+ .portals .portal:is(.systems,.skills) .visual{mask-image:linear-gradient(90deg,transparent,#0003 33%,#000d)}
+ .portals .portal:is(.systems,.skills) img{object-position:57% center}
+}
+.g-classes{display:flex;flex-wrap:wrap;gap:7px;margin:-7px 0 20px}
+.g-classes .g-chip{border-radius:24px;padding:6px 13px;font-size:13px}
+.g-classes .g-chip[data-school=fighter][aria-pressed=true]{border-color:#d99465;background:#492c27}
+.g-classes .g-chip[data-school=mage][aria-pressed=true]{border-color:#6dbaf5;background:#213e68}
+.g-foot{display:flex;flex-wrap:wrap;gap:5px 12px;align-items:center;justify-content:space-between}
+.g-school{color:#c6cbe1;font-size:12px;border:1px solid #494b63;background:#27293d;border-radius:6px;padding:2px 8px}
+.g-school.fighter{background:#402b22;color:#ffc49c;border-color:#774831}
+.g-school.mage{background:#1d3255;color:#98d5ff;border-color:#345d8b}
+.g-stat{min-width:100px}
+@media(max-width:710px){.g-classes .g-chip{font-size:12px;padding:5px 9px}}
+
 
